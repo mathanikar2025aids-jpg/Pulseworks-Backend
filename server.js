@@ -2,9 +2,11 @@
 import "dotenv/config";
 
 import http from "http";
+import express from "express";
+import cors from "cors";
 import { Server } from "socket.io";
 
-import app from "./app.js";
+import routesApp from "./app.js";
 import connectDB from "./config/db.js";
 import logger from "./config/logger.js";
 import { configureCloudinary } from "./config/cloudinary.js";
@@ -19,12 +21,32 @@ for (const name of ["MONGO_URI", "JWT_SECRET"]) {
   }
 }
 
+
+const allowedOrigins = [
+  "https://pulseworks-frontend-vcpc.vercel.app",
+  process.env.CLIENT_URL?.replace(/\/$/, ""),
+  process.env.SOCKET_CORS_ORIGIN?.replace(/\/$/, ""),
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "http://localhost:3000",
+].filter(Boolean);
+
+const corsOptions = {
+  origin: allowedOrigins,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  credentials: true,
+};
+
+
+const app = express();
+app.use(cors(corsOptions));
+app.use(routesApp);
+
 const server = http.createServer(app);
-const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
 
 // ---------- Socket.IO ----------
 const io = new Server(server, {
-  cors: { origin: process.env.SOCKET_CORS_ORIGIN || clientUrl, credentials: true },
+  cors: corsOptions,
 });
 setIO(io);
 setupSockets(io);

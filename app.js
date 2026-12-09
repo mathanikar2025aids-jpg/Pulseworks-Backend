@@ -2,7 +2,6 @@
 import "dotenv/config";
 
 import express from "express";
-import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
 
@@ -18,10 +17,8 @@ import chatRoutes from "./routes/chatRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
 
 const app = express();
-const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
 
 app.use(helmet());
-app.use(cors({ origin: clientUrl, credentials: true }));
 app.use("/api", apiLimiter);
 
 app.use(express.json({ limit: "100kb" }));
